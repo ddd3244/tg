@@ -95,13 +95,13 @@ struct SettingsView: View {
 }
 
 // MARK: - Settings Section
-struct MonoSettingsSection: View {
+struct MonoSettingsSection<Content: View>: View {
     let title: String
-    @ViewBuilder var content: () -> some View
+    let content: Content
 
-    init(title: String, @ViewBuilder content: @escaping () -> some View) {
+    init(title: String, @ViewBuilder content: () -> Content) {
         self.title = title
-        self.content = content
+        self.content = content()
     }
 
     var body: some View {
@@ -114,7 +114,7 @@ struct MonoSettingsSection: View {
                 .padding(.bottom, TGColors.Spacing.sm)
 
             VStack(spacing: 0) {
-                content()
+                content
             }
             .background(
                 RoundedRectangle(cornerRadius: TGColors.Radius.card)
