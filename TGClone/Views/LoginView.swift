@@ -8,125 +8,125 @@ struct LoginView: View {
     @State private var selectedCountryCode: String = "+7"
     @State private var selectedCountryName: String = "Russia"
     @State private var showCountryPicker: Bool = false
-    @State private var logoScale: CGFloat = 0.5
     @State private var logoOpacity: Double = 0
-    @State private var contentOffset: CGFloat = 30
     @State private var contentOpacity: Double = 0
 
     let countries = [
-        ("+7", "Russia", "🇷🇺"),
-        ("+1", "United States", "🇺🇸"),
-        ("+44", "United Kingdom", "🇬🇧"),
-        ("+49", "Germany", "🇩🇪"),
-        ("+33", "France", "🇫🇷"),
-        ("+81", "Japan", "🇯🇵"),
-        ("+86", "China", "🇨🇳"),
-        ("+380", "Ukraine", "🇺🇦"),
-        ("+971", "UAE", "🇦🇪"),
-        ("+90", "Turkey", "🇹🇷"),
+        ("+7", "Russia"),
+        ("+1", "United States"),
+        ("+44", "United Kingdom"),
+        ("+49", "Germany"),
+        ("+33", "France"),
+        ("+81", "Japan"),
+        ("+86", "China"),
+        ("+380", "Ukraine"),
+        ("+971", "UAE"),
+        ("+90", "Turkey"),
     ]
 
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
 
-            // Telegram-style logo
+            // Geometric logo mark
             ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            gradient: Gradient(colors: [
-                                Color(red: 0.42, green: 0.78, blue: 0.97),
-                                Color(red: 0.20, green: 0.63, blue: 0.91)
-                            ]),
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 100, height: 100)
-                    .shadow(color: TGColors.primary.opacity(0.3), radius: 20, x: 0, y: 10)
+                RoundedRectangle(cornerRadius: TGColors.Radius.card)
+                    .fill(TGColors.deepBlack)
+                    .frame(width: 80, height: 80)
 
                 Image(systemName: "paperplane.fill")
-                    .font(.system(size: 44))
-                    .foregroundColor(.white)
+                    .font(.system(size: 36, weight: .light))
+                    .foregroundColor(TGColors.canvasWhite)
                     .rotationEffect(.degrees(-2))
-                    .offset(x: 2, y: -2)
             }
-            .scaleEffect(logoScale)
             .opacity(logoOpacity)
-            .padding(.bottom, 24)
+            .padding(.bottom, TGColors.Spacing.xxl)
 
             // Title
-            VStack(spacing: 8) {
-                Text(isCodeSent ? "Enter Code" : "Your Phone")
-                    .font(.system(size: 28, weight: .bold))
+            VStack(spacing: TGColors.Spacing.sm) {
+                Text(isCodeSent ? "Verification" : "Sign In")
+                    .font(.system(size: 32, weight: .semibold))
+                    .tracking(-1.2)
+                    .foregroundColor(TGColors.deepBlack)
 
-                Text(isCodeSent ? 
-                     "We've sent the code to\n\(selectedCountryCode) \(phoneNumber)" : 
-                     "Please confirm your country code\nand enter your phone number.")
-                    .font(.system(size: 15))
-                    .foregroundColor(.secondary)
+                Text(isCodeSent ?
+                     "Enter the code sent to \(selectedCountryCode) \(phoneNumber)" :
+                     "Confirm your country code and enter your phone number")
+                    .font(TGColors.Font.body)
+                    .foregroundColor(TGColors.midtoneGray)
                     .multilineTextAlignment(.center)
-                    .lineSpacing(2)
+                    .lineSpacing(3)
             }
-            .offset(y: contentOffset)
             .opacity(contentOpacity)
-            .padding(.bottom, 32)
+            .padding(.bottom, TGColors.Spacing.xxxl)
 
-            // Input fields
+            // Input card
             VStack(spacing: 0) {
                 if !isCodeSent {
                     // Country selector
                     Button(action: { showCountryPicker = true }) {
                         HStack {
-                            Text("\(countryFlag) \(selectedCountryName)")
-                                .foregroundColor(.primary)
+                            Text(selectedCountryName)
+                                .font(TGColors.Font.body)
+                                .foregroundColor(TGColors.textPrimary)
                             Spacer()
                             Image(systemName: "chevron.down")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundColor(.secondary)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(TGColors.midtoneGray)
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 14)
+                        .padding(.horizontal, TGColors.Spacing.lg)
+                        .padding(.vertical, TGColors.Spacing.md)
                     }
 
-                    Divider().padding(.leading, 16)
+                    Rectangle()
+                        .fill(TGColors.border)
+                        .frame(height: 1)
+                        .padding(.leading, TGColors.Spacing.lg)
 
-                    // Phone number
-                    HStack(spacing: 12) {
+                    // Phone number input
+                    HStack(spacing: TGColors.Spacing.md) {
                         Text(selectedCountryCode)
-                            .font(.system(size: 17))
-                            .foregroundColor(.primary)
-                            .frame(width: 44)
+                            .font(TGColors.Font.bodyMedium)
+                            .foregroundColor(TGColors.textPrimary)
+                            .frame(width: 40)
 
                         Rectangle()
-                            .fill(Color(.separator))
-                            .frame(width: 0.5, height: 24)
+                            .fill(TGColors.border)
+                            .frame(width: 1, height: 20)
 
                         TextField("Phone number", text: $phoneNumber)
                             .keyboardType(.phonePad)
-                            .font(.system(size: 17))
+                            .font(TGColors.Font.body)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
+                    .padding(.horizontal, TGColors.Spacing.lg)
+                    .padding(.vertical, TGColors.Spacing.md)
                 } else {
-                    // Code input - Telegram style
-                    HStack(spacing: 12) {
+                    // Code input cells
+                    HStack(spacing: TGColors.Spacing.sm) {
                         ForEach(0..<5, id: \.self) { index in
                             ZStack {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(codeDigitBorderColor(at: index), lineWidth: 1.5)
+                                RoundedRectangle(cornerRadius: TGColors.Radius.input)
+                                    .stroke(
+                                        index < verificationCode.count ? TGColors.deepBlack : TGColors.border,
+                                        lineWidth: 1
+                                    )
                                     .frame(width: 48, height: 52)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: TGColors.Radius.input)
+                                            .fill(TGColors.canvasWhite)
+                                    )
 
                                 if index < verificationCode.count {
                                     let codeIndex = verificationCode.index(verificationCode.startIndex, offsetBy: index)
                                     Text(String(verificationCode[codeIndex]))
-                                        .font(.system(size: 22, weight: .medium))
+                                        .font(.system(size: 20, weight: .medium))
+                                        .foregroundColor(TGColors.deepBlack)
                                 }
                             }
                         }
                     }
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, TGColors.Spacing.lg)
+                    .padding(.vertical, TGColors.Spacing.lg)
                     .overlay {
                         TextField("", text: $verificationCode)
                             .keyboardType(.numberPad)
@@ -142,88 +142,72 @@ struct LoginView: View {
                     }
                 }
             }
-            .background(Color(.systemBackground))
-            .cornerRadius(12)
+            .background(TGColors.canvasWhite)
+            .clipShape(RoundedRectangle(cornerRadius: TGColors.Radius.card))
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color(.separator).opacity(0.5), lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: TGColors.Radius.card)
+                    .stroke(TGColors.border, lineWidth: 1)
             )
-            .padding(.horizontal, 32)
-            .offset(y: contentOffset)
+            .padding(.horizontal, TGColors.Spacing.xxxl)
             .opacity(contentOpacity)
 
-            Spacer().frame(height: 24)
+            Spacer().frame(height: TGColors.Spacing.xl)
 
-            // Action button
+            // Primary action button
             Button(action: {
                 if isCodeSent {
                     appState.login(phoneNumber: "\(selectedCountryCode)\(phoneNumber)")
                 } else {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                    withAnimation(.easeInOut(duration: 0.25)) {
                         isCodeSent = true
                     }
                 }
             }) {
-                Text(isCodeSent ? "Next" : "Continue")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.white)
+                Text(isCodeSent ? "Verify" : "Continue")
+                    .font(TGColors.Font.bodyMedium)
+                    .foregroundColor(TGColors.canvasWhite)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 50)
+                    .frame(height: 44)
                     .background(
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(phoneNumber.isEmpty ? Color.gray.opacity(0.4) : TGColors.primary)
+                        RoundedRectangle(cornerRadius: TGColors.Radius.button)
+                            .fill(phoneNumber.isEmpty ? TGColors.midtoneGray : TGColors.deepBlack)
                     )
             }
             .disabled(phoneNumber.isEmpty)
-            .padding(.horizontal, 32)
-            .offset(y: contentOffset)
+            .padding(.horizontal, TGColors.Spacing.xxxl)
             .opacity(contentOpacity)
 
             Spacer()
             Spacer()
         }
-        .background(Color(.systemGroupedBackground))
+        .background(TGColors.canvasWhite)
         .sheet(isPresented: $showCountryPicker) {
-            CountryPickerView(
+            MonoCountryPicker(
                 countries: countries,
                 selectedCode: $selectedCountryCode,
                 selectedName: $selectedCountryName
             )
         }
         .onAppear {
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.1)) {
-                logoScale = 1.0
+            withAnimation(.easeOut(duration: 0.5).delay(0.1)) {
                 logoOpacity = 1.0
             }
-            withAnimation(.easeOut(duration: 0.5).delay(0.3)) {
-                contentOffset = 0
+            withAnimation(.easeOut(duration: 0.4).delay(0.3)) {
                 contentOpacity = 1.0
             }
         }
     }
-
-    private var countryFlag: String {
-        countries.first { $0.0 == selectedCountryCode }?.2 ?? "🏳️"
-    }
-
-    private func codeDigitBorderColor(at index: Int) -> Color {
-        if index < verificationCode.count {
-            return TGColors.primary
-        } else if index == verificationCode.count {
-            return TGColors.primary.opacity(0.5)
-        }
-        return Color(.separator)
-    }
 }
 
-struct CountryPickerView: View {
-    let countries: [(String, String, String)]
+// MARK: - Country Picker
+struct MonoCountryPicker: View {
+    let countries: [(String, String)]
     @Binding var selectedCode: String
     @Binding var selectedName: String
     @Environment(\.dismiss) var dismiss
     @State private var searchText = ""
 
-    var filteredCountries: [(String, String, String)] {
+    var filteredCountries: [(String, String)] {
         if searchText.isEmpty { return countries }
         return countries.filter { $0.1.localizedCaseInsensitiveContains(searchText) }
     }
@@ -237,26 +221,30 @@ struct CountryPickerView: View {
                     dismiss()
                 }) {
                     HStack {
-                        Text(country.2)
-                            .font(.title2)
                         Text(country.1)
-                            .foregroundColor(.primary)
+                            .font(TGColors.Font.body)
+                            .foregroundColor(TGColors.textPrimary)
                         Spacer()
                         Text(country.0)
-                            .foregroundColor(.secondary)
+                            .font(TGColors.Font.mono)
+                            .foregroundColor(TGColors.midtoneGray)
                         if country.0 == selectedCode {
                             Image(systemName: "checkmark")
-                                .foregroundColor(TGColors.primary)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundColor(TGColors.deepBlack)
                         }
                     }
                 }
             }
+            .listStyle(.plain)
             .searchable(text: $searchText, prompt: "Search")
             .navigationTitle("Country")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") { dismiss() }
+                        .font(TGColors.Font.body)
+                        .foregroundColor(TGColors.textPrimary)
                 }
             }
         }

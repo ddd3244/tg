@@ -4,7 +4,6 @@ struct ChatDetailView: View {
     let chat: Chat
     @ObservedObject var chatService: ChatService
     @State private var messageText: String = ""
-    @Environment(\.colorScheme) var colorScheme
 
     var messages: [Message] {
         chatService.messages[chat.id] ?? []
@@ -12,86 +11,63 @@ struct ChatDetailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Messages area with chat wallpaper
+            // Messages
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(spacing: 2) {
-                        // Date header
-                        TGDateBadge(text: "Today")
-                            .padding(.top, 8)
-                            .padding(.bottom, 4)
+                    LazyVStack(spacing: TGColors.Spacing.xs) {
+                        // Date badge
+                        MonoDateBadge(text: "Today")
+                            .padding(.top, TGColors.Spacing.md)
+                            .padding(.bottom, TGColors.Spacing.sm)
 
                         ForEach(messages) { message in
-                            TGMessageBubble(
+                            MonoBubble(
                                 message: message,
-                                isFromCurrentUser: message.senderId == "self",
-                                isGroup: chat.isGroup,
-                                colorScheme: colorScheme
+                                isOutgoing: message.senderId == "self",
+                                isGroup: chat.isGroup
                             )
                             .id(message.id)
                         }
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, TGColors.Spacing.md)
+                    .padding(.bottom, TGColors.Spacing.sm)
                 }
-                .background(chatBackground)
+                .background(TGColors.canvasWhite)
                 .onChange(of: messages.count) { _ in
-                    if let lastMessage = messages.last {
+                    if let last = messages.last {
                         withAnimation(.easeOut(duration: 0.2)) {
-                            proxy.scrollTo(lastMessage.id, anchor: .bottom)
+                            proxy.scrollTo(last.id, anchor: .bottom)
                         }
                     }
                 }
             }
 
-            // Input bar - Telegram style
-            TGInputBar(
-                text: $messageText,
-                onSend: sendMessage
-            )
+            // Input bar
+            MonoInputBar(text: $messageText, onSend: sendMessage)
         }
+        .background(TGColors.canvasWhite)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                TGChatNavTitle(chat: chat)
-            }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                TGAvatar(
-                    initials: chat.initials,
-                    color: TGColors.avatarColor(for: chat.id),
-                    size: 32,
-                    isOnline: chat.members.first?.isOnline ?? false,
-                    fontSize: .system(size: 12, weight: .medium)
-                )
-            }
-        }
-    }
-
-    private var chatBackground: some View {
-        ZStack {
-            // Telegram default wallpaper color
-            (colorScheme == .dark ? TGColors.chatBackgroundDark : TGColors.chatBackground)
-                .ignoresSafeArea()
-
-            // Subtle pattern overlay
-            GeometryReader { geo in
-                Canvas { context, size in
-                    let patternSize: CGFloat = 40
-                    let cols = Int(size.width / patternSize) + 1
-                    let rows = Int(size.height / patternSize) + 1
-
-                    for row in 0..<rows {
-                        for col in 0..<cols {
-                            let x = CGFloat(col) * patternSize + (row % 2 == 0 ? 0 : patternSize / 2)
-                            let y = CGFloat(row) * patternSize
-
-                            let shape = Path(ellipseIn: CGRect(x: x, y: y, width: 3, height: 3))
-                            context.fill(shape, with: .color(.primary.opacity(0.02)))
-                        }
+                VStack(spacing: 1) {
+                    Text(chat.title)
+                        .font(TGColors.Font.bodyMedium)
+                        .foregroundColor(TGColors.textPrimary)
+                    if let member = chat.members.first {
+                        Text(member.isOnline ? "online" : "last seen recently")
+                            .font(TGColors.Font.caption)
+                            .foregroundColor(TGColors.midtoneGray)
                     }
                 }
             }
-            .ignoresSafeArea()
+            ToolbarItem(placement: .navigationBarTrailing) {
+                MonoAvatar(
+                    initials: chat.initials,
+                    color: TGColors.avatarColor(for: chat.id),
+                    size: 28,
+                    fontSize: .system(size: 10, weight: .medium)
+                )
+            }
         }
     }
 
@@ -107,258 +83,147 @@ struct ChatDetailView: View {
     }
 }
 
-// MARK: - Chat Navigation Title
-struct TGChatNavTitle: View {
-    let chat: Chat
-
-    var body: some View {
-        VStack(spacing: 1) {
-            Text(chat.title)
-                .font(.system(size: 16, weight: .semibold))
-                .lineLimit(1)
-
-            if let member = chat.members.first {
-                Text(member.isOnline ? "online" : "last seen recently")
-                    .font(.system(size: 12))
-                    .foregroundColor(member.isOnline ? TGColors.onlineGreen : .secondary)
-            }
-        }
-    }
-}
-
 // MARK: - Date Badge
-struct TGDateBadge: View {
+struct MonoDateBadge: View {
     let text: String
 
     var body: some View {
         Text(text)
-            .font(.system(size: 13, weight: .medium))
-            .foregroundColor(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
+            .font(TGColors.Font.caption)
+            .foregroundColor(TGColors.midtoneGray)
+            .padding(.horizontal, TGColors.Spacing.md)
+            .padding(.vertical, TGColors.Spacing.xs)
             .background(
                 Capsule()
-                    .fill(Color.black.opacity(0.25))
+                    .fill(TGColors.ghostGray)
             )
     }
 }
 
-// MARK: - Message Bubble (Telegram-style)
-struct TGMessageBubble: View {
+// MARK: - Message Bubble
+struct MonoBubble: View {
     let message: Message
-    let isFromCurrentUser: Bool
+    let isOutgoing: Bool
     let isGroup: Bool
-    let colorScheme: ColorScheme
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 0) {
-            if isFromCurrentUser {
-                Spacer(minLength: 50)
-            }
+            if isOutgoing { Spacer(minLength: 60) }
 
-            VStack(alignment: isFromCurrentUser ? .trailing : .leading, spacing: 0) {
-                // Sender name for groups
-                if isGroup && !isFromCurrentUser {
+            VStack(alignment: isOutgoing ? .trailing : .leading, spacing: 2) {
+                // Sender name in groups
+                if isGroup && !isOutgoing {
                     Text(message.senderName)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(TGColors.avatarColor(for: message.senderId))
-                        .padding(.horizontal, 12)
-                        .padding(.top, 6)
-                        .padding(.bottom, 2)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(TGColors.textPrimary)
+                        .padding(.horizontal, TGColors.Spacing.md)
+                        .padding(.top, TGColors.Spacing.sm)
                 }
 
-                // Message content
-                HStack(alignment: .bottom, spacing: 4) {
+                // Content
+                HStack(alignment: .bottom, spacing: 6) {
                     Text(message.text)
-                        .font(.system(size: 16))
-                        .foregroundColor(bubbleTextColor)
+                        .font(TGColors.Font.body)
+                        .foregroundColor(TGColors.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    // Time + read status
-                    HStack(spacing: 2) {
-                        if message.isEdited {
-                            Text("edited")
-                                .font(.system(size: 11))
-                                .foregroundColor(timeColor)
-                        }
-
+                    // Time + status
+                    HStack(spacing: 3) {
                         Text(message.timeString)
                             .font(.system(size: 11))
-                            .foregroundColor(timeColor)
+                            .foregroundColor(TGColors.midtoneGray)
 
-                        if isFromCurrentUser {
-                            Image(systemName: message.isRead ? "checkmark" : "checkmark")
-                                .font(.system(size: 11, weight: .bold))
-                                .foregroundColor(isFromCurrentUser ? readCheckColor : .clear)
+                        if isOutgoing {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(message.isRead ? TGColors.deepBlack : TGColors.midtoneGray)
                                 .overlay(alignment: .leading) {
                                     if message.isRead {
                                         Image(systemName: "checkmark")
-                                            .font(.system(size: 11, weight: .bold))
-                                            .foregroundColor(readCheckColor)
-                                            .offset(x: -4)
+                                            .font(.system(size: 9, weight: .bold))
+                                            .foregroundColor(TGColors.deepBlack)
+                                            .offset(x: -3)
                                     }
                                 }
                         }
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.top, (isGroup && !isFromCurrentUser) ? 0 : 8)
-                .padding(.bottom, 6)
+                .padding(.horizontal, TGColors.Spacing.md)
+                .padding(.vertical, TGColors.Spacing.sm)
+                .background(
+                    RoundedRectangle(cornerRadius: TGColors.Radius.card)
+                        .fill(isOutgoing ? TGColors.ghostGray : TGColors.canvasWhite)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: TGColors.Radius.card)
+                        .stroke(isOutgoing ? Color.clear : TGColors.border, lineWidth: 1)
+                )
             }
-            .background(bubbleBackground)
-            .clipShape(TGBubbleShape(isFromCurrentUser: isFromCurrentUser))
 
-            if !isFromCurrentUser {
-                Spacer(minLength: 50)
-            }
+            if !isOutgoing { Spacer(minLength: 60) }
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, TGColors.Spacing.xs)
         .padding(.vertical, 1)
-    }
-
-    private var bubbleBackground: Color {
-        if isFromCurrentUser {
-            return colorScheme == .dark ? TGColors.outgoingBubbleDark : TGColors.outgoingBubble
-        } else {
-            return colorScheme == .dark ? TGColors.incomingBubbleDark : TGColors.incomingBubble
-        }
-    }
-
-    private var bubbleTextColor: Color {
-        return .primary
-    }
-
-    private var timeColor: Color {
-        if isFromCurrentUser {
-            return colorScheme == .dark ? Color.white.opacity(0.5) : Color(red: 0.4, green: 0.6, blue: 0.4)
-        }
-        return Color(.tertiaryLabel)
-    }
-
-    private var readCheckColor: Color {
-        return colorScheme == .dark ? TGColors.onlineGreen : Color(red: 0.3, green: 0.65, blue: 0.35)
-    }
-}
-
-// MARK: - Bubble Shape with tail
-struct TGBubbleShape: Shape {
-    let isFromCurrentUser: Bool
-
-    func path(in rect: CGRect) -> Path {
-        let radius: CGFloat = 16
-        let tailSize: CGFloat = 6
-
-        var path = Path()
-
-        if isFromCurrentUser {
-            // Outgoing bubble - tail on bottom-right
-            path.move(to: CGPoint(x: rect.minX + radius, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
-            path.addArc(center: CGPoint(x: rect.maxX - radius, y: rect.minY + radius),
-                       radius: radius, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - radius))
-            // Tail
-            path.addArc(center: CGPoint(x: rect.maxX - radius, y: rect.maxY - radius),
-                       radius: radius, startAngle: .degrees(0), endAngle: .degrees(45), clockwise: false)
-            path.addQuadCurve(to: CGPoint(x: rect.maxX + tailSize, y: rect.maxY),
-                             control: CGPoint(x: rect.maxX, y: rect.maxY))
-            path.addQuadCurve(to: CGPoint(x: rect.maxX - radius, y: rect.maxY),
-                             control: CGPoint(x: rect.maxX - 2, y: rect.maxY))
-            path.addLine(to: CGPoint(x: rect.minX + radius, y: rect.maxY))
-            path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.maxY - radius),
-                       radius: radius, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + radius))
-            path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.minY + radius),
-                       radius: radius, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
-        } else {
-            // Incoming bubble - tail on bottom-left
-            path.move(to: CGPoint(x: rect.minX + radius, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
-            path.addArc(center: CGPoint(x: rect.maxX - radius, y: rect.minY + radius),
-                       radius: radius, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - radius))
-            path.addArc(center: CGPoint(x: rect.maxX - radius, y: rect.maxY - radius),
-                       radius: radius, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
-            path.addLine(to: CGPoint(x: rect.minX + radius, y: rect.maxY))
-            // Tail
-            path.addQuadCurve(to: CGPoint(x: rect.minX - tailSize, y: rect.maxY),
-                             control: CGPoint(x: rect.minX + 2, y: rect.maxY))
-            path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - radius),
-                             control: CGPoint(x: rect.minX, y: rect.maxY))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + radius))
-            path.addArc(center: CGPoint(x: rect.minX + radius, y: rect.minY + radius),
-                       radius: radius, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
-        }
-
-        path.closeSubpath()
-        return path
     }
 }
 
 // MARK: - Input Bar
-struct TGInputBar: View {
+struct MonoInputBar: View {
     @Binding var text: String
     var onSend: () -> Void
-    @State private var textEditorHeight: CGFloat = 36
 
     var body: some View {
         VStack(spacing: 0) {
-            Divider()
+            Rectangle()
+                .fill(TGColors.border)
+                .frame(height: 1)
 
-            HStack(alignment: .bottom, spacing: 8) {
-                // Attach button
+            HStack(alignment: .bottom, spacing: TGColors.Spacing.sm) {
+                // Attach
                 Button(action: {}) {
-                    Image(systemName: "paperclip")
-                        .font(.system(size: 22))
-                        .foregroundColor(Color(.systemGray))
-                        .rotationEffect(.degrees(-45))
+                    Image(systemName: "plus")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(TGColors.textPrimary)
+                        .frame(width: 36, height: 36)
                 }
-                .frame(width: 36, height: 36)
 
-                // Text input
-                HStack(alignment: .bottom, spacing: 4) {
-                    TextField("Message", text: $text, axis: .vertical)
-                        .font(.system(size: 16))
-                        .lineLimit(1...6)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 8)
+                // Text field
+                TextField("Message", text: $text, axis: .vertical)
+                    .font(TGColors.Font.body)
+                    .lineLimit(1...5)
+                    .padding(.horizontal, TGColors.Spacing.md)
+                    .padding(.vertical, TGColors.Spacing.sm)
+                    .background(
+                        RoundedRectangle(cornerRadius: TGColors.Radius.input)
+                            .stroke(TGColors.border, lineWidth: 1)
+                    )
 
-                    // Emoji button inside field
-                    Button(action: {}) {
-                        Image(systemName: "face.smiling")
-                            .font(.system(size: 22))
-                            .foregroundColor(Color(.systemGray))
-                    }
-                    .padding(.trailing, 8)
-                    .padding(.bottom, 6)
-                }
-                .background(
-                    RoundedRectangle(cornerRadius: 18)
-                        .fill(Color(.systemGray6))
-                )
-
-                // Send / Voice button
+                // Send / Mic
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Button(action: {}) {
-                        Image(systemName: "mic.fill")
-                            .font(.system(size: 20))
-                            .foregroundColor(TGColors.primary)
+                        Image(systemName: "mic")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(TGColors.textPrimary)
+                            .frame(width: 36, height: 36)
                     }
-                    .frame(width: 36, height: 36)
                     .transition(.scale.combined(with: .opacity))
                 } else {
                     Button(action: onSend) {
-                        Image(systemName: "arrow.up.circle.fill")
-                            .font(.system(size: 32))
-                            .foregroundColor(TGColors.primary)
+                        Image(systemName: "arrow.up")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(TGColors.canvasWhite)
+                            .frame(width: 32, height: 32)
+                            .background(
+                                RoundedRectangle(cornerRadius: TGColors.Radius.input)
+                                    .fill(TGColors.deepBlack)
+                            )
                     }
-                    .frame(width: 36, height: 36)
                     .transition(.scale.combined(with: .opacity))
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
-            .background(Color(.systemBackground))
+            .padding(.horizontal, TGColors.Spacing.md)
+            .padding(.vertical, TGColors.Spacing.sm)
+            .background(TGColors.canvasWhite)
             .animation(.easeInOut(duration: 0.15), value: text.isEmpty)
         }
     }

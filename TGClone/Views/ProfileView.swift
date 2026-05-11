@@ -4,198 +4,180 @@ struct ProfileView: View {
     let user: User?
 
     var body: some View {
-        List {
-            // Profile header
-            Section {
-                VStack(spacing: 12) {
-                    TGAvatar(
+        ScrollView {
+            VStack(spacing: TGColors.Spacing.lg) {
+                // Profile header
+                VStack(spacing: TGColors.Spacing.md) {
+                    MonoAvatar(
                         initials: user?.initials ?? "?",
                         color: TGColors.avatarColor(for: user?.id ?? "0"),
-                        size: 100,
+                        size: 88,
                         isOnline: user?.isOnline ?? false,
-                        fontSize: .system(size: 36, weight: .medium)
+                        fontSize: .system(size: 28, weight: .medium)
                     )
 
-                    Text(user?.fullName ?? "Unknown")
-                        .font(.system(size: 22, weight: .semibold))
+                    VStack(spacing: TGColors.Spacing.xs) {
+                        Text(user?.fullName ?? "Unknown")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundColor(TGColors.deepBlack)
 
-                    Text(user?.isOnline == true ? "online" : "last seen recently")
-                        .font(.system(size: 14))
-                        .foregroundColor(user?.isOnline == true ? TGColors.onlineGreen : .secondary)
+                        Text(user?.isOnline == true ? "online" : "last seen recently")
+                            .font(TGColors.Font.caption)
+                            .foregroundColor(TGColors.midtoneGray)
+                    }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            }
+                .padding(.vertical, TGColors.Spacing.xxl)
 
-            // Action buttons row
-            Section {
-                HStack(spacing: 0) {
-                    ProfileActionButton(icon: "phone.fill", title: "Call")
-                    ProfileActionButton(icon: "video.fill", title: "Video")
-                    ProfileActionButton(icon: "magnifyingglass", title: "Search")
-                    ProfileActionButton(icon: "bell.fill", title: "Mute")
+                // Action buttons
+                HStack(spacing: TGColors.Spacing.md) {
+                    MonoProfileAction(icon: "phone", title: "Call")
+                    MonoProfileAction(icon: "video", title: "Video")
+                    MonoProfileAction(icon: "magnifyingglass", title: "Search")
+                    MonoProfileAction(icon: "bell.slash", title: "Mute")
                 }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            }
+                .padding(.horizontal, TGColors.Spacing.lg)
 
-            // Info section
-            Section {
-                if let phone = user?.phoneNumber, !phone.isEmpty {
+                // Info card
+                VStack(alignment: .leading, spacing: 0) {
+                    if let phone = user?.phoneNumber, !phone.isEmpty {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(phone)
+                                .font(TGColors.Font.body)
+                                .foregroundColor(TGColors.textPrimary)
+                            Text("mobile")
+                                .font(TGColors.Font.caption)
+                                .foregroundColor(TGColors.midtoneGray)
+                        }
+                        .padding(.horizontal, TGColors.Spacing.lg)
+                        .padding(.vertical, TGColors.Spacing.md)
+
+                        Rectangle().fill(TGColors.border).frame(height: 1).padding(.leading, TGColors.Spacing.lg)
+                    }
+
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(phone)
-                            .font(.system(size: 16))
-                            .foregroundColor(TGColors.primary)
-                        Text("mobile")
-                            .font(.system(size: 12))
-                            .foregroundColor(.secondary)
+                        Text("@\(user?.firstName.lowercased() ?? "user")")
+                            .font(TGColors.Font.body)
+                            .foregroundColor(TGColors.textPrimary)
+                        Text("username")
+                            .font(TGColors.Font.caption)
+                            .foregroundColor(TGColors.midtoneGray)
                     }
-                    .padding(.vertical, 4)
-                }
+                    .padding(.horizontal, TGColors.Spacing.lg)
+                    .padding(.vertical, TGColors.Spacing.md)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("@\(user?.firstName.lowercased() ?? "user")")
-                        .font(.system(size: 16))
-                        .foregroundColor(TGColors.primary)
-                    Text("username")
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
-                }
-                .padding(.vertical, 4)
+                    Rectangle().fill(TGColors.border).frame(height: 1).padding(.leading, TGColors.Spacing.lg)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Life is about the people you meet 🌟")
-                        .font(.system(size: 16))
-                    Text("bio")
-                        .font(.system(size: 12))
-                        .foregroundColor(.secondary)
-                }
-                .padding(.vertical, 4)
-            }
-
-            // Media section
-            Section {
-                HStack {
-                    Image(systemName: "photo.fill")
-                        .foregroundColor(TGColors.primary)
-                    Text("Photos & Videos")
-                    Spacer()
-                    Text("0")
-                        .foregroundColor(.secondary)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12))
-                        .foregroundColor(Color(.tertiaryLabel))
-                }
-
-                HStack {
-                    Image(systemName: "link")
-                        .foregroundColor(TGColors.primary)
-                    Text("Shared Links")
-                    Spacer()
-                    Text("0")
-                        .foregroundColor(.secondary)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12))
-                        .foregroundColor(Color(.tertiaryLabel))
-                }
-
-                HStack {
-                    Image(systemName: "doc.fill")
-                        .foregroundColor(TGColors.primary)
-                    Text("Files")
-                    Spacer()
-                    Text("0")
-                        .foregroundColor(.secondary)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12))
-                        .foregroundColor(Color(.tertiaryLabel))
-                }
-
-                HStack {
-                    Image(systemName: "music.note")
-                        .foregroundColor(TGColors.primary)
-                    Text("Voice Messages")
-                    Spacer()
-                    Text("0")
-                        .foregroundColor(.secondary)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12))
-                        .foregroundColor(Color(.tertiaryLabel))
-                }
-            }
-
-            // Notifications
-            Section {
-                HStack {
-                    Text("Notifications")
-                    Spacer()
-                    Text("Enabled")
-                        .foregroundColor(.secondary)
-                }
-            }
-
-            // Groups in common
-            Section(header: Text("Groups in common")) {
-                HStack(spacing: 12) {
-                    TGAvatar(
-                        initials: "WC",
-                        color: TGColors.avatarColor(for: "work"),
-                        size: 40,
-                        fontSize: .system(size: 14, weight: .medium)
-                    )
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Work Chat")
-                            .font(.system(size: 15))
-                        Text("4 members")
-                            .font(.system(size: 12))
-                            .foregroundColor(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Building something great.")
+                            .font(TGColors.Font.body)
+                            .foregroundColor(TGColors.textPrimary)
+                        Text("bio")
+                            .font(TGColors.Font.caption)
+                            .foregroundColor(TGColors.midtoneGray)
                     }
+                    .padding(.horizontal, TGColors.Spacing.lg)
+                    .padding(.vertical, TGColors.Spacing.md)
                 }
-            }
+                .background(
+                    RoundedRectangle(cornerRadius: TGColors.Radius.card)
+                        .fill(TGColors.canvasWhite)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: TGColors.Radius.card)
+                                .stroke(TGColors.border, lineWidth: 1)
+                        )
+                )
+                .padding(.horizontal, TGColors.Spacing.lg)
 
-            // Danger zone
-            Section {
+                // Media section
+                VStack(spacing: 0) {
+                    MonoMediaRow(icon: "photo", title: "Photos & Videos", count: "0")
+                    Rectangle().fill(TGColors.border).frame(height: 1).padding(.leading, 56)
+                    MonoMediaRow(icon: "link", title: "Shared Links", count: "0")
+                    Rectangle().fill(TGColors.border).frame(height: 1).padding(.leading, 56)
+                    MonoMediaRow(icon: "doc", title: "Files", count: "0")
+                }
+                .background(
+                    RoundedRectangle(cornerRadius: TGColors.Radius.card)
+                        .fill(TGColors.canvasWhite)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: TGColors.Radius.card)
+                                .stroke(TGColors.border, lineWidth: 1)
+                        )
+                )
+                .padding(.horizontal, TGColors.Spacing.lg)
+
+                // Danger zone
                 Button(action: {}) {
-                    HStack {
-                        Text("Block User")
-                            .foregroundColor(.red)
-                    }
+                    Text("Block User")
+                        .font(TGColors.Font.bodyMedium)
+                        .foregroundColor(TGColors.calloutRed)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 44)
+                        .background(
+                            RoundedRectangle(cornerRadius: TGColors.Radius.button)
+                                .stroke(TGColors.calloutRed.opacity(0.3), lineWidth: 1)
+                        )
                 }
-                Button(action: {}) {
-                    HStack {
-                        Text("Report")
-                            .foregroundColor(.red)
-                    }
-                }
+                .padding(.horizontal, TGColors.Spacing.lg)
             }
+            .padding(.vertical, TGColors.Spacing.lg)
         }
-        .listStyle(.insetGrouped)
+        .background(TGColors.canvasWhite)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-struct ProfileActionButton: View {
+struct MonoProfileAction: View {
     let icon: String
     let title: String
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: TGColors.Spacing.sm) {
             Image(systemName: icon)
-                .font(.system(size: 18))
-                .foregroundColor(TGColors.primary)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundColor(TGColors.textPrimary)
                 .frame(width: 44, height: 44)
                 .background(
-                    Circle()
-                        .fill(TGColors.primary.opacity(0.1))
+                    RoundedRectangle(cornerRadius: TGColors.Radius.input)
+                        .stroke(TGColors.border, lineWidth: 1)
                 )
 
             Text(title)
-                .font(.system(size: 11))
-                .foregroundColor(TGColors.primary)
+                .font(TGColors.Font.caption)
+                .foregroundColor(TGColors.midtoneGray)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
+    }
+}
+
+struct MonoMediaRow: View {
+    let icon: String
+    let title: String
+    let count: String
+
+    var body: some View {
+        HStack(spacing: TGColors.Spacing.md) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(TGColors.textPrimary)
+                .frame(width: 24)
+
+            Text(title)
+                .font(TGColors.Font.body)
+                .foregroundColor(TGColors.textPrimary)
+
+            Spacer()
+
+            Text(count)
+                .font(TGColors.Font.body)
+                .foregroundColor(TGColors.midtoneGray)
+
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(TGColors.midtoneGray)
+        }
+        .padding(.horizontal, TGColors.Spacing.lg)
+        .padding(.vertical, TGColors.Spacing.md)
     }
 }
