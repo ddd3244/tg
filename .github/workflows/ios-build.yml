@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Build iOS App
+    name: Build iOS IPA
     runs-on: macos-14
     
     steps:
@@ -24,38 +24,39 @@ jobs:
     - name: Show Xcode version
       run: xcodebuild -version
 
-    - name: List available simulators
-      run: xcrun simctl list devices available | grep iPhone
-
-    - name: Build for iPhone Simulator
+    - name: Build archive
       run: |
-        xcodebuild build \
-          -project TGClone.xcodeproj \
-          -scheme TGClone \
-          -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0' \
-          -configuration Debug \
-          CODE_SIGN_IDENTITY="" \
-          CODE_SIGNING_REQUIRED=NO \
-          CODE_SIGNING_ALLOWED=NO \
-          | xcpretty --color
-
-    - name: Build for Release (Archive)
-      run: |
-        xcodebuild build \
+        xcodebuild archive \
           -project TGClone.xcodeproj \
           -scheme TGClone \
           -destination 'generic/platform=iOS' \
+          -archivePath ./build/TGClone.xcarchive \
           -configuration Release \
           CODE_SIGN_IDENTITY="" \
           CODE_SIGNING_REQUIRED=NO \
           CODE_SIGNING_ALLOWED=NO \
-          ONLY_ACTIVE_ARCH=NO \
           | xcpretty --color
 
-    - name: Upload build artifacts
+    - name: Create IPA from archive
+      run: |
+        mkdir -p ./build/ipa/Payload
+        cp -r ./build/TGClone.xcarchive/Products/Applications/TGClone.app ./build/ipa/Payload/
+        cd ./build/ipa
+        zip -r ../TGClone.ipa Payload
+        cd ../..
+        echo "IPA created successfully:"
+        ls -lh ./build/TGClone.ipa
+
+    - name: Upload IPA
       uses: actions/upload-artifact@v4
-      if: success()
       with:
-        name: TGClone-build
-        path: build/
-        retention-days: 7
+        name: TGClone-IPA
+        path: ./build/TGClone.ipa
+        retention-days: 30
+
+    - name: Upload xcarchive
+      uses: actions/upload-artifact@v4
+      with:
+        name: TGClone-Archive
+        path: ./build/TGClone.xcarchive
+        retention-days: 30
