@@ -5,25 +5,23 @@ struct ProfileView: View {
 
     var body: some View {
         List {
-            // Header section
+            // Profile header
             Section {
                 VStack(spacing: 12) {
-                    ZStack {
-                        Circle()
-                            .fill(Color.blue)
-                            .frame(width: 100, height: 100)
-                        Text(user?.initials ?? "?")
-                            .font(.largeTitle)
-                            .foregroundColor(.white)
-                    }
+                    TGAvatar(
+                        initials: user?.initials ?? "?",
+                        color: TGColors.avatarColor(for: user?.id ?? "0"),
+                        size: 100,
+                        isOnline: user?.isOnline ?? false,
+                        fontSize: .system(size: 36, weight: .medium)
+                    )
 
                     Text(user?.fullName ?? "Unknown")
-                        .font(.title2)
-                        .fontWeight(.semibold)
+                        .font(.system(size: 22, weight: .semibold))
 
                     Text(user?.isOnline == true ? "online" : "last seen recently")
-                        .font(.subheadline)
-                        .foregroundColor(user?.isOnline == true ? .green : .secondary)
+                        .font(.system(size: 14))
+                        .foregroundColor(user?.isOnline == true ? TGColors.onlineGreen : .secondary)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 16)
@@ -31,44 +29,127 @@ struct ProfileView: View {
                 .listRowBackground(Color.clear)
             }
 
+            // Action buttons row
+            Section {
+                HStack(spacing: 0) {
+                    ProfileActionButton(icon: "phone.fill", title: "Call")
+                    ProfileActionButton(icon: "video.fill", title: "Video")
+                    ProfileActionButton(icon: "magnifyingglass", title: "Search")
+                    ProfileActionButton(icon: "bell.fill", title: "Mute")
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+
             // Info section
             Section {
                 if let phone = user?.phoneNumber, !phone.isEmpty {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(phone)
-                                .font(.body)
-                            Text("mobile")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: "phone.fill")
-                            .foregroundColor(.blue)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(phone)
+                            .font(.system(size: 16))
+                            .foregroundColor(TGColors.primary)
+                        Text("mobile")
+                            .font(.system(size: 12))
+                            .foregroundColor(.secondary)
                     }
+                    .padding(.vertical, 4)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("@\(user?.firstName.lowercased() ?? "user")")
+                        .font(.system(size: 16))
+                        .foregroundColor(TGColors.primary)
+                    Text("username")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
+                .padding(.vertical, 4)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Life is about the people you meet 🌟")
+                        .font(.system(size: 16))
+                    Text("bio")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
+                .padding(.vertical, 4)
+            }
+
+            // Media section
+            Section {
+                HStack {
+                    Image(systemName: "photo.fill")
+                        .foregroundColor(TGColors.primary)
+                    Text("Photos & Videos")
+                    Spacer()
+                    Text("0")
+                        .foregroundColor(.secondary)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12))
+                        .foregroundColor(Color(.tertiaryLabel))
+                }
+
+                HStack {
+                    Image(systemName: "link")
+                        .foregroundColor(TGColors.primary)
+                    Text("Shared Links")
+                    Spacer()
+                    Text("0")
+                        .foregroundColor(.secondary)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12))
+                        .foregroundColor(Color(.tertiaryLabel))
+                }
+
+                HStack {
+                    Image(systemName: "doc.fill")
+                        .foregroundColor(TGColors.primary)
+                    Text("Files")
+                    Spacer()
+                    Text("0")
+                        .foregroundColor(.secondary)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12))
+                        .foregroundColor(Color(.tertiaryLabel))
+                }
+
+                HStack {
+                    Image(systemName: "music.note")
+                        .foregroundColor(TGColors.primary)
+                    Text("Voice Messages")
+                    Spacer()
+                    Text("0")
+                        .foregroundColor(.secondary)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12))
+                        .foregroundColor(Color(.tertiaryLabel))
                 }
             }
 
-            // Actions section
+            // Notifications
             Section {
-                Button(action: {}) {
-                    HStack {
-                        Image(systemName: "bell.fill")
-                            .foregroundColor(.blue)
-                        Text("Notifications")
-                        Spacer()
-                        Text("Enabled")
-                            .foregroundColor(.secondary)
-                    }
+                HStack {
+                    Text("Notifications")
+                    Spacer()
+                    Text("Enabled")
+                        .foregroundColor(.secondary)
                 }
+            }
 
-                Button(action: {}) {
-                    HStack {
-                        Image(systemName: "photo.fill")
-                            .foregroundColor(.blue)
-                        Text("Shared Media")
-                        Spacer()
-                        Image(systemName: "chevron.right")
+            // Groups in common
+            Section(header: Text("Groups in common")) {
+                HStack(spacing: 12) {
+                    TGAvatar(
+                        initials: "WC",
+                        color: TGColors.avatarColor(for: "work"),
+                        size: 40,
+                        fontSize: .system(size: 14, weight: .medium)
+                    )
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Work Chat")
+                            .font(.system(size: 15))
+                        Text("4 members")
+                            .font(.system(size: 12))
                             .foregroundColor(.secondary)
                     }
                 }
@@ -78,9 +159,13 @@ struct ProfileView: View {
             Section {
                 Button(action: {}) {
                     HStack {
-                        Image(systemName: "hand.raised.fill")
-                            .foregroundColor(.red)
                         Text("Block User")
+                            .foregroundColor(.red)
+                    }
+                }
+                Button(action: {}) {
+                    HStack {
+                        Text("Report")
                             .foregroundColor(.red)
                     }
                 }
@@ -88,5 +173,29 @@ struct ProfileView: View {
         }
         .listStyle(.insetGrouped)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct ProfileActionButton: View {
+    let icon: String
+    let title: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 18))
+                .foregroundColor(TGColors.primary)
+                .frame(width: 44, height: 44)
+                .background(
+                    Circle()
+                        .fill(TGColors.primary.opacity(0.1))
+                )
+
+            Text(title)
+                .font(.system(size: 11))
+                .foregroundColor(TGColors.primary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
     }
 }

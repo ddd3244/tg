@@ -21,6 +21,7 @@
 		A10012 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10012; };
 		A10013 /* ChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10013; };
 		A10014 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10014; };
+		A10015 /* TGColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10015; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,6 +39,7 @@
 		B10012 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		B10013 /* ChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatService.swift; sourceTree = "<group>"; };
 		B10014 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10015 /* TGColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TGColors.swift; sourceTree = "<group>"; };
 		C10001 /* TGClone.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TGClone.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -67,6 +69,7 @@
 				E10003 /* Models */,
 				E10004 /* Views */,
 				E10006 /* Services */,
+				E10007 /* Theme */,
 				B10014 /* Assets.xcassets */,
 			);
 			path = TGClone;
@@ -111,6 +114,14 @@
 				B10013 /* ChatService.swift */,
 			);
 			path = Services;
+			sourceTree = "<group>";
+		};
+		E10007 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				B10015 /* TGColors.swift */,
+			);
+			path = Theme;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -195,6 +206,7 @@
 				A10011 /* Chat.swift in Sources */,
 				A10012 /* AppState.swift in Sources */,
 				A10013 /* ChatService.swift in Sources */,
+				A10015 /* TGColors.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
